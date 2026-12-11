@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 打包产物（用 PyInstaller 重新生成，不进仓库）
+build/
+dist/
+*.spec
+
+# 内置 adb：体积大且属于 Google Platform-Tools，构建时自动下载
+platform-tools/
+
+# 开发调试产物
+tools/icons/
+tools/*.png
+tools/*.json
+tools/apks/
+assets/icon_src.png
+
+# 系统
+Thumbs.db
+.DS_Store

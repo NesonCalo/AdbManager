@@ -1,0 +1,48 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装依赖
+        run: pip install pywebview pyinstaller pillow
+
+      - name: 下载 Platform-Tools
+        run: |
+          Invoke-WebRequest -Uri https://dl.google.com/android/repository/platform-tools-latest-windows.zip -OutFile platform-tools.zip
+          Expand-Archive platform-tools.zip -DestinationPath .
+
+      - name: 打包单文件 EXE
+        run: |
+          pyinstaller --noconfirm --clean --onefile --noconsole `
+            --name AdbManager --icon assets\app.ico --version-file tools\version_info.txt `
+            --add-data "ui;ui" --add-data "assets;assets" `
+            --add-binary "platform-tools\adb.exe;platform-tools" `
+            --add-binary "platform-tools\AdbWinApi.dll;platform-tools" `
+            --add-binary "platform-tools\AdbWinUsbApi.dll;platform-tools" `
+            --collect-submodules webview --hidden-import clr main.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AdbManager
+          path: dist/AdbManager.exe
+
+      - name: 附加到 Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/AdbManager.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

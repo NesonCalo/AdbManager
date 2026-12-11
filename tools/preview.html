@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>预览</title>
+<link rel="stylesheet" href="../ui/style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="3.5" width="15" height="17" rx="3.4" stroke="currentColor" stroke-width="1.6"/><path d="M9 8.5v2M15 8.5v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.6 14.2c1 1.1 5.8 1.1 6.8 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <div class="brand-text"><h1 data-i18n="app.title">ADB 应用管理器</h1><p data-i18n="app.subtitle">查看并管理已安装的 Android 应用</p></div>
+    </div>
+    <div class="device-area">
+      <div class="device-card" id="deviceCard">
+        <span class="dot on" id="deviceDot"></span>
+        <div class="device-info"><strong id="deviceName">Pixel 7</strong><span id="deviceMeta">Google · Android 14 · emulator-5554</span></div>
+        <svg class="chev" viewBox="0 0 16 16"><path d="M4 6.5 8 10.5 12 6.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+        <div class="device-menu" id="deviceMenu"></div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="btnRefresh"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 3.5V7h-3.4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="btn.refresh">刷新设备</span></button>
+      <button class="btn" id="btnExport"><svg viewBox="0 0 16 16"><path d="M8 2.6v7.2M5.2 7.2 8 10l2.8-2.8M3 12.4h10" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="btn.export">导出列表</span></button>
+      <button class="icon-btn" id="btnTheme"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M8 1.6v1.6M8 12.8v1.6M1.6 8h1.6M12.8 8h1.6M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M12.5 3.5l-1.1 1.1M4.6 11.4l-1.1 1.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+      <button class="icon-btn" id="btnLang"><span style="font-size:11px;font-weight:600">文A</span></button>
+      <button class="icon-btn" id="btnAbout"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M8 7v4M8 5.2v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    </div>
+  </header>
+
+  <section class="filterbar">
+    <div class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="m10.4 10.4 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input id="search" type="text" data-i18n-ph="search.placeholder" placeholder="搜索应用名称或包名"><button class="clear" id="searchClear" hidden>×</button></div>
+    <div class="seg" id="segKind"><button data-kind="all" class="on" data-i18n="filter.all">全部</button><button data-kind="user" data-i18n="filter.user">用户应用</button><button data-kind="system" data-i18n="filter.system">系统应用</button></div>
+    <label class="switch"><input type="checkbox" id="onlyDisabled"><span class="track"><span class="knob"></span></span><span data-i18n="filter.onlyDisabled">仅看已停用</span></label>
+    <select id="sortBy" class="mini-select"><option value="name" data-i18n="sort.name">按名称排序</option><option value="size" data-i18n="sort.size">按体积排序</option><option value="status" data-i18n="sort.status">按状态排序</option><option value="installed" data-i18n="sort.installed">按安装时间</option></select>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="btnBatch"><svg viewBox="0 0 16 16"><path d="m3 8.4 2.2 2.2L7.4 8.4M3 4.2l2.2 2.2 2.2-2.2M9.6 5h4M9.6 10.6h4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="btn.batch">批量管理</span></button>
+  </section>
+
+  <main class="workspace">
+    <section class="list-pane">
+      <div class="list-head">
+        <div class="col-check" id="colCheck"><span class="check-box" id="checkAll"></span></div>
+        <div class="col-app" data-i18n="col.app">应用</div>
+        <div class="col-kind" data-i18n="col.kind">类型</div>
+        <div class="col-status" data-i18n="col.status">状态</div>
+        <div class="col-size" data-i18n="col.size">大小</div>
+      </div>
+      <div class="rows" id="rows"></div>
+      <div class="empty" id="empty" hidden><div class="empty-art"><svg viewBox="0 0 64 64"><rect x="18" y="8" width="28" height="48" rx="6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M27 20h10M27 27h10M27 34h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><p id="emptyText" data-i18n="empty.noDevice">请连接 Android 设备并开启 USB 调试</p></div>
+      <div class="batch-bar" id="batchBar" hidden><span id="batchCount">已选择 0 个应用</span><div class="spacer"></div><button class="btn danger" id="btnBatchDisable" data-i18n="btn.batchDisable">批量停用</button><button class="btn" id="btnBatchEnable" data-i18n="btn.batchEnable">批量启用</button><button class="btn text" id="btnBatchCancel" data-i18n="btn.cancelSelect">取消选择</button></div>
+    </section>
+
+    <aside class="detail" id="detail">
+      <div class="detail-empty" id="detailEmpty"><svg viewBox="0 0 48 48"><rect x="14" y="6" width="20" height="36" rx="5" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="24" cy="36" r="1.6" fill="currentColor"/></svg><p data-i18n="detail.empty">选择左侧应用查看详情</p></div>
+      <div class="detail-body" id="detailBody" hidden>
+        <div class="detail-head"><div class="app-icon big" id="dIcon"></div><div class="detail-title"><h2 id="dName">—</h2><span class="pkg" id="dPkg">—</span></div><span class="pill" id="dStatus">—</span></div>
+        <div class="meta-grid"><div><label data-i18n="meta.kind">类型</label><span id="dKind">—</span></div><div><label data-i18n="meta.version">版本</label><span id="dVersion">—</span></div><div><label data-i18n="meta.size">占用</label><span id="dSize">—</span></div><div><label data-i18n="meta.installed">安装时间</label><span id="dInstalled">—</span></div></div>
+        <div class="detail-actions"><button class="btn primary" id="btnToggleState">停用应用</button><button class="btn ghost" id="btnUninstall">卸载（当前用户）</button></div>
+        <div class="terminal"><div class="terminal-head"><span data-i18n="log.title">ADB 输出</span><button class="mini" id="btnCopyLog" data-i18n="log.copy">复制</button></div><pre id="logBox"></pre></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="statusbar"><span id="statLeft">—</span><div class="spacer"></div><span id="metaProgress"></span><span class="sep"></span><span id="statAdb">ADB 1.0.41</span></footer>
+</div>
+
+<div class="modal-mask" id="modalMask" hidden><div class="modal"><div class="modal-icon" id="modalIcon"></div><h3 id="modalTitle">确认操作</h3><p id="modalText"></p><div class="modal-app" id="modalApp" hidden><div class="app-icon" id="modalAppIcon"></div><div><strong id="modalAppName"></strong><span id="modalAppPkg"></span></div></div><div class="modal-actions"><button class="btn ghost" id="modalCancel" data-i18n="btn.cancel">取消</button><button class="btn danger" id="modalOk" data-i18n="btn.confirm">确认停用</button></div></div></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+window.onerror = function(m, s, l, c){ var e = document.getElementById('statLeft'); if (e) e.textContent = 'ERR: ' + m + ' @' + l + ':' + c; };
+window.addEventListener('unhandledrejection', function(ev){ var e = document.getElementById('statLeft'); if (e) e.textContent = 'REJECT: ' + (ev.reason && ev.reason.message || ev.reason); });
+</script><script src="../ui/i18n.js"></script>
+<script src="../ui/app.js"></script>
+<script>
+const NAMES = [
+  ["微信","com.tencent.mm","user",1024*82,"8.0.49"],
+  ["抖音","com.ss.android.ugc.trill","user",1024*210,"27.9.0"],
+  ["Chrome","com.android.chrome","user",1024*312,"145.0.7632"],
+  ["Spotify","com.spotify.music","user",1024*245,"8.9.50"],
+  ["设置","com.android.settings","system",1024*142,"17"],
+  ["电话服务","com.android.phone","system",1024*4.7,"17"],
+  ["Google Play 商店","com.android.vending","system",1024*98,"50.7.34"],
+  ["系统界面","com.android.systemui","system",1024*64,"17"],
+  ["蓝牙","com.android.bluetooth","system",1024*12,"17"],
+  ["日历","com.google.android.calendar","system",1024*38,"2026.11"],
+  ["系统更新","com.google.android.gms","system",1024*256,"26.04"],
+  ["NFC 服务","com.android.nfc","system",0,"17"],
+  ["相册","com.google.android.apps.photos","user",1024*194,"7.67"],
+  ["Gmail","com.google.android.gm","user",1024*180,"2026.11"],
+  ["地图","com.google.android.apps.maps","user",1024*112,"11.15"],
+  ["YouTube","com.google.android.youtube","user",1024*152,"21.18"],
+  ["相机","com.google.android.GoogleCamera","user",1024*88,"9.6"],
+  ["文件","com.google.android.documentsui","system",1024*6,"14"],
+  ["输入法","com.google.android.inputmethod.latin","user",1024*46,"1.2"],
+  ["时钟","com.google.android.deskclock","user",1024*24,"12.4"]
+];
+const apps = [];
+for (let i = 0; i < 40; i++) {
+  const base = NAMES[i % NAMES.length];
+  const pkg = i < NAMES.length ? base[1] : base[1] + ".v" + i;
+  apps.push({
+    package: pkg, label: base[0], display: base[0],
+    kind: base[2], status: i % 11 === 3 ? "disabled" : "enabled",
+    version: base[4], size_kb: Math.round(base[3]),
+    installed_at: "2026-0" + (1 + (i % 9)) + "-12 10:2" + (i % 9), icon: ""
+  });
+}
+window.pywebview = { api: {
+  app_info: async () => ({ adb_path: "C:/platform-tools/adb.exe", cache: "C:/cache", version: "1.0.0" }),
+  devices: async () => ({ ok: true, devices: [{ serial: "emulator-5554", state: "device", model: "Pixel 7", online: true }] }),
+  scan: async () => ({ ok: true, device: { model: "Pixel 7", brand: "Google", android: "14", sdk: "34" }, apps, stats: {} }),
+  start_meta: async () => ({ ok: true, pending: 0 }),
+  set_locale: async () => ({ ok: true }),
+  set_state: async () => ({ ok: true, log: "package new state: disabled-user" }),
+  uninstall: async () => ({ ok: true, log: "Success" }),
+  export_csv: async () => ({ ok: true, path: "C:/out.csv" })
+}};
+window.dispatchEvent(new Event("pywebviewready"));
+</script>
+</body>
+</html>

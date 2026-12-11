@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADB 应用管理器</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="4.5" y="3.5" width="15" height="17" rx="3.4" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M9 8.5v2M15 8.5v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M8.6 14.2c1 1.1 5.8 1.1 6.8 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 data-i18n="app.title">ADB 应用管理器</h1>
+        <p data-i18n="app.subtitle">查看并管理已安装的 Android 应用</p>
+      </div>
+    </div>
+
+    <div class="device-area">
+      <div class="device-card" id="deviceCard">
+        <span class="dot" id="deviceDot"></span>
+        <div class="device-info">
+          <strong id="deviceName">未连接设备</strong>
+          <span id="deviceMeta">—</span>
+        </div>
+        <svg class="chev" viewBox="0 0 16 16"><path d="M4 6.5 8 10.5 12 6.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+        <div class="device-menu" id="deviceMenu"></div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn" id="btnRefresh">
+        <svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 3.5V7h-3.4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="btn.refresh">刷新设备</span>
+      </button>
+      <button class="btn" id="btnExport">
+        <svg viewBox="0 0 16 16"><path d="M8 2.6v7.2M5.2 7.2 8 10l2.8-2.8M3 12.4h10" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="btn.export">导出列表</span>
+      </button>
+      <button class="icon-btn" id="btnTheme" title="主题">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M8 1.6v1.6M8 12.8v1.6M1.6 8h1.6M12.8 8h1.6M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M12.5 3.5l-1.1 1.1M4.6 11.4l-1.1 1.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn" id="btnLang" title="语言"><span style="font-size:11px;font-weight:600">文A</span></button>
+      <button class="icon-btn" id="btnAbout" title="关于">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M8 7v4M8 5.2v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="filterbar">
+    <div class="search">
+      <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="m10.4 10.4 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input id="search" type="text" data-i18n-ph="search.placeholder" placeholder="搜索应用名称或包名">
+      <button class="clear" id="searchClear" hidden>×</button>
+    </div>
+
+    <div class="seg" id="segKind">
+      <button data-kind="all" class="on" data-i18n="filter.all">全部</button>
+      <button data-kind="user" data-i18n="filter.user">用户应用</button>
+      <button data-kind="system" data-i18n="filter.system">系统应用</button>
+    </div>
+
+    <label class="switch">
+      <input type="checkbox" id="onlyDisabled">
+      <span class="track"><span class="knob"></span></span>
+      <span data-i18n="filter.onlyDisabled">仅看已停用</span>
+    </label>
+
+    <select id="sortBy" class="mini-select">
+      <option value="name" data-i18n="sort.name">按名称排序</option>
+      <option value="size" data-i18n="sort.size">按体积排序</option>
+      <option value="status" data-i18n="sort.status">按状态排序</option>
+      <option value="installed" data-i18n="sort.installed">按安装时间</option>
+    </select>
+
+    <div class="spacer"></div>
+
+    <button class="btn ghost" id="btnBatch">
+      <svg viewBox="0 0 16 16"><path d="m3 8.4 2.2 2.2L7.4 8.4M3 4.2l2.2 2.2 2.2-2.2M9.6 5h4M9.6 10.6h4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-i18n="btn.batch">批量管理</span>
+    </button>
+  </section>
+
+  <main class="workspace">
+    <section class="list-pane">
+      <div class="view-tabs" id="viewTabs">
+        <button data-view="apps" class="on" data-i18n="view.apps">已安装应用</button>
+        <button data-view="procs" data-i18n="view.procs">运行中</button>
+        <div class="spacer"></div>
+        <div class="mem-meter" id="memMeter" hidden>
+          <span id="memText">—</span>
+          <div class="mem-track"><div class="mem-fill" id="memFill"></div></div>
+        </div>
+        <label class="switch tiny" id="autoWrap" hidden>
+          <input type="checkbox" id="autoRefresh" checked>
+          <span class="track"><span class="knob"></span></span>
+          <span data-i18n="procs.auto">自动刷新</span>
+        </label>
+        <button class="btn ghost small" id="btnProcRefresh" hidden>
+          <svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 3v2.6h-2.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="procs.refresh">刷新</span>
+        </button>
+      </div>
+
+      <div class="list-head" id="headApps">
+        <div class="col-check" id="colCheck"><span class="check-box" id="checkAll"></span></div>
+        <div class="col-app" data-i18n="col.app">应用</div>
+        <div class="col-kind" data-i18n="col.kind">类型</div>
+        <div class="col-status" data-i18n="col.status">状态</div>
+        <div class="col-size" data-i18n="col.size">大小</div>
+      </div>
+
+      <div class="list-head procs" id="headProcs" hidden>
+        <div class="col-app" data-i18n="col.app">应用</div>
+        <div class="col-count" data-i18n="col.procCount">进程</div>
+        <div class="col-status" data-i18n="col.state">状态</div>
+        <div class="col-size" data-i18n="col.memory">内存</div>
+      </div>
+      <div class="rows" id="rows"></div>
+      <div class="empty" id="empty" hidden>
+        <div class="empty-art">
+          <svg viewBox="0 0 64 64"><rect x="18" y="8" width="28" height="48" rx="6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M27 20h10M27 27h10M27 34h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <p id="emptyText" data-i18n="empty.noDevice">请连接 Android 设备并开启 USB 调试</p>
+      </div>
+
+      <div class="batch-bar" id="batchBar" hidden>
+        <span id="batchCount">已选择 0 个应用</span>
+        <div class="spacer"></div>
+        <button class="btn danger" id="btnBatchDisable" data-i18n="btn.batchDisable">批量停用</button>
+        <button class="btn" id="btnBatchEnable" data-i18n="btn.batchEnable">批量启用</button>
+        <button class="btn text" id="btnBatchCancel" data-i18n="btn.cancelSelect">取消选择</button>
+      </div>
+    </section>
+
+    <aside class="detail" id="detail">
+      <div class="detail-empty" id="detailEmpty">
+        <svg viewBox="0 0 48 48"><rect x="14" y="6" width="20" height="36" rx="5" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="24" cy="36" r="1.6" fill="currentColor"/></svg>
+        <p data-i18n="detail.empty">选择左侧应用查看详情</p>
+      </div>
+
+      <div class="detail-body" id="detailBody" hidden>
+        <div class="detail-head">
+          <div class="app-icon big" id="dIcon"></div>
+          <div class="detail-title">
+            <h2 id="dName">—</h2>
+            <span class="pkg" id="dPkg">—</span>
+          </div>
+          <span class="pill" id="dStatus">—</span>
+        </div>
+
+        <div class="meta-grid">
+          <div><label data-i18n="meta.kind">类型</label><span id="dKind">—</span></div>
+          <div><label data-i18n="meta.version">版本</label><span id="dVersion">—</span></div>
+          <div><label data-i18n="meta.size">占用</label><span id="dSize">—</span></div>
+          <div><label data-i18n="meta.installed">安装时间</label><span id="dInstalled">—</span></div>
+        </div>
+
+        <div class="detail-actions">
+          <button class="btn primary" id="btnToggleState">停用应用</button>
+          <button class="btn ghost" id="btnUninstall">卸载（当前用户）</button>
+        </div>
+
+        <div class="terminal">
+          <div class="terminal-head">
+            <span data-i18n="log.title">ADB 输出</span>
+            <button class="mini" id="btnCopyLog" data-i18n="log.copy">复制</button>
+          </div>
+          <pre id="logBox"></pre>
+        </div>
+      </div>
+
+      <div class="detail-body" id="procBody" hidden>
+        <div class="detail-head">
+          <div class="app-icon big" id="pIcon"></div>
+          <div class="detail-title">
+            <h2 id="pName">—</h2>
+            <span class="pkg" id="pPkg">—</span>
+          </div>
+          <span class="pill" id="pState">—</span>
+        </div>
+
+        <div class="meta-grid">
+          <div><label data-i18n="proc.pss">PSS 内存</label><span id="pPss">—</span></div>
+          <div><label data-i18n="proc.rss">RSS 内存</label><span id="pRss">—</span></div>
+          <div><label data-i18n="proc.java">Java 堆</label><span id="pJava">—</span></div>
+          <div><label data-i18n="proc.native">Native 堆</label><span id="pNative">—</span></div>
+          <div><label data-i18n="proc.pids">PID / 进程数</label><span id="pPids">—</span></div>
+          <div><label data-i18n="proc.act">界面（Activities）</label><span id="pAct">—</span></div>
+        </div>
+
+        <div class="detail-actions">
+          <button class="btn danger" id="btnStopProc" data-i18n="proc.stop">结束进程</button>
+          <button class="btn ghost" id="btnGotoApp" data-i18n="proc.gotoApp">查看应用详情</button>
+        </div>
+
+        <div class="proc-hint" id="procHint" data-i18n="proc.hint">结束进程等同于 am force-stop：应用会被立刻终止，回到桌面后可能被系统或推送重新拉起。</div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="statusbar">
+    <span id="statLeft">—</span>
+    <div class="spacer"></div>
+    <span id="metaProgress"></span>
+    <span class="sep"></span>
+    <span id="statAdb">ADB</span>
+  </footer>
+</div>
+
+<div class="modal-mask" id="modalMask" hidden>
+  <div class="modal" id="modal">
+    <div class="modal-icon" id="modalIcon"></div>
+    <h3 id="modalTitle">确认操作</h3>
+    <p id="modalText"></p>
+    <div class="modal-app" id="modalApp" hidden>
+      <div class="app-icon" id="modalAppIcon"></div>
+      <div>
+        <strong id="modalAppName"></strong>
+        <span id="modalAppPkg"></span>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalCancel" data-i18n="btn.cancel">取消</button>
+      <button class="btn danger" id="modalOk" data-i18n="btn.confirm">确认停用</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="aboutMask" hidden>
+  <div class="modal about">
+    <div class="about-head">
+      <div class="logo big">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="4.5" y="3.5" width="15" height="17" rx="3.4" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M9 8.5v2M15 8.5v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M8.6 14.2c1 1.1 5.8 1.1 6.8 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h3>ADB 应用管理器</h3>
+        <p id="aboutVersion">v1.0.0 · MIT License</p>
+      </div>
+    </div>
+    <div class="about-rows">
+      <div><label data-i18n="about.author">作者</label><span>NesonCalo</span></div>
+      <div><label data-i18n="about.adb">ADB 路径</label><span id="aboutAdb" class="mono">—</span></div>
+      <div><label data-i18n="about.cache">缓存目录</label><span id="aboutCache" class="mono"></span></div>
+    </div>
+    <p class="about-note" data-i18n="about.license">本程序基于 MIT 许可证开源，使用 Google Platform Tools 中的 adb 与设备通信。停用系统应用仅改变用户态启用状态，可随时恢复。</p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="btnOpenCache" data-i18n="about.openCache">打开缓存目录</button>
+      <button class="btn" id="aboutClose" data-i18n="btn.close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

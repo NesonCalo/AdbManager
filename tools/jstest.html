@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8">
+<body style="background:#111;color:#fff;font:20px sans-serif">
+<div id="x">还没运行</div>
+<script>
+document.getElementById('x').textContent = 'JS 已运行 ' + (1+1);
+window.onerror = function(m,s,l){ document.getElementById('x').textContent = 'ERR ' + m + ' @' + l; };
+</script>
